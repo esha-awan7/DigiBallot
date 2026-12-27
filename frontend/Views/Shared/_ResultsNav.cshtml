@@ -1,0 +1,38 @@
+@model ElectionHeader
+@{
+    var current = ViewData["ResultsTab"] as string ?? "Constituency";
+}
+<div class="db-page-header mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-1">
+            <li class="breadcrumb-item"><a asp-area="" asp-controller="Results" asp-action="Index">Results</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@Model.Title</li>
+        </ol>
+    </nav>
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3">
+        <div>
+            <h1 class="h3 mb-1"><i class="bi @Ui.Icon(Model.Type) me-2 text-success"></i>@Model.Title</h1>
+            <div class="text-muted small">
+                @Model.Type election · @DisplayTime.LocalDate(Model.StartDate)
+                <span class="badge @Ui.Badge(Model.Status) ms-1">@Model.Status</span>
+            </div>
+        </div>
+        <ul class="nav nav-pills db-pills">
+            <li class="nav-item">
+                <a class="nav-link @(current == "Constituency" ? "active" : "")" asp-area="" asp-controller="Results" asp-action="Constituency" asp-route-id="@Model.ElectionId">
+                    <i class="bi bi-pin-map me-1"></i>Constituencies
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link @(current == "PartySeats" ? "active" : "")" asp-area="" asp-controller="Results" asp-action="PartySeats" asp-route-id="@Model.ElectionId">
+                    <i class="bi bi-flag me-1"></i>Party seats
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link @(current == "Turnout" ? "active" : "")" asp-area="" asp-controller="Results" asp-action="Turnout" asp-route-id="@Model.ElectionId">
+                    <i class="bi bi-people me-1"></i>Turnout
+                </a>
+            </li>
+        </ul>
+    </div>
+</div>

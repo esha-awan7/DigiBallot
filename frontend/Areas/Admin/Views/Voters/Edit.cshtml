@@ -1,0 +1,85 @@
+@model VoterEditViewModel
+@{
+    ViewData["Title"] = "Edit voter";
+}
+<div class="row justify-content-center">
+    <div class="col-md-10 col-lg-7">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-action="Index">Voters</a></li>
+                <li class="breadcrumb-item"><a asp-action="Details" asp-route-id="@Model.VoterId">@Model.FullName</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Edit</li>
+            </ol>
+        </nav>
+        <div class="card db-card">
+            <div class="card-header">
+                <h1 class="h5 mb-0">Edit voter</h1>
+                <div class="small text-muted">@Model.FullName · @Model.Email · <span class="font-monospace">@Model.SampleCnic</span></div>
+            </div>
+            <div class="card-body">
+                <form asp-action="Edit" asp-route-id="@Model.VoterId" method="post" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="UnionCouncil" class="form-label"></label>
+                            <input asp-for="UnionCouncil" class="form-control" />
+                            <span asp-validation-for="UnionCouncil" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="PollingStationNo" class="form-label"></label>
+                            <input asp-for="PollingStationNo" class="form-control" />
+                            <span asp-validation-for="PollingStationNo" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="NaConstituencyId" class="form-label"></label>
+                            <select asp-for="NaConstituencyId" class="form-select">
+                                <option value="">Select NA…</option>
+                                @foreach (var group in Model.NaOptions.GroupBy(o => o.Group))
+                                {
+                                    <optgroup label="@group.Key">
+                                        @foreach (var o in group)
+                                        {
+                                            <option value="@o.Id" selected="@(o.Id == Model.NaConstituencyId)">@o.Name</option>
+                                        }
+                                    </optgroup>
+                                }
+                            </select>
+                            <span asp-validation-for="NaConstituencyId" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="PaConstituencyId" class="form-label"></label>
+                            <select asp-for="PaConstituencyId" class="form-select">
+                                <option value="">Select PA…</option>
+                                @foreach (var group in Model.PaOptions.GroupBy(o => o.Group))
+                                {
+                                    <optgroup label="@group.Key">
+                                        @foreach (var o in group)
+                                        {
+                                            <option value="@o.Id" selected="@(o.Id == Model.PaConstituencyId)">@o.Name</option>
+                                        }
+                                    </optgroup>
+                                }
+                            </select>
+                            <span asp-validation-for="PaConstituencyId" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-light border small"><i class="bi bi-info-circle me-1"></i>The NA and PA constituencies must be in the same province.</div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.VoterId">Cancel</a>
+                        <button type="submit" class="btn btn-success"><i class="bi bi-check-lg me-1"></i>Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScripts" />
+}

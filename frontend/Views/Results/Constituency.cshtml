@@ -1,0 +1,111 @@
+@model ConstituencyResultsViewModel
+@{
+    ViewData["Title"] = "Constituency results";
+    ViewData["ResultsTab"] = "Constituency";
+}
+<partial name="_ResultsNav" model="Model.Election" />
+
+<partial name="_KpiCards" model="Model.Kpis" />
+
+<div class="card db-card mt-4">
+    <div class="card-body d-flex flex-column flex-md-row align-items-md-center gap-3">
+        <form method="get" asp-action="Constituency" asp-route-id="@Model.Election.ElectionId" class="d-flex flex-wrap align-items-center gap-2 flex-grow-1">
+            <label for="constituencyId" class="form-label mb-0 small text-muted">Show</label>
+            <select id="constituencyId" name="constituencyId" class="form-select form-select-sm w-auto" onchange="this.form.submit()">
+                <option value="">All constituencies</option>
+                @foreach (var group in Model.Constituencies.GroupBy(c => c.Group))
+                {
+                    <optgroup label="@group.Key">
+                        @foreach (var item in group)
+                        {
+                            <option value="@item.Id" selected="@(item.Id == Model.SelectedConstituencyId)">@item.Name</option>
+                        }
+                    </optgroup>
+                }
+            </select>
+            <noscript><button class="btn btn-sm btn-success" type="submit">Show</button></noscript>
+        </form>
+        <div class="small text-muted"><i class="bi bi-info-circle me-1"></i>A tie, or a seat with no votes, has no winner and gives no party a seat.</div>
+    </div>
+</div>
+
+<div class="row g-4 mt-1">
+    @foreach (var group in Model.Groups)
+    {
+        <div class="col-xl-6">
+            <div class="card db-card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="h5 mb-0">@group.ConstituencyCode</h2>
+                        <div class="small text-muted">@group.CityName, @group.ProvinceName · @group.TotalVotes.ToString("N0") votes</div>
+                    </div>
+                    @if (group.Winner is not null)
+                    {
+                        <span class="badge text-bg-success"><i class="bi bi-trophy me-1"></i>Winner declared</span>
+                    }
+                    else if (group.IsTie)
+                    {
+                        <span class="badge text-bg-warning"><i class="bi bi-distribute-horizontal me-1"></i>Tie</span>
+                    }
+                    else
+                    {
+                        <span class="badge text-bg-secondary">No votes</span>
+                    }
+                </div>
+                <div class="card-body">
+                    @if (group.Winner is not null)
+                    {
+                        <div class="db-winner mb-3">
+                            <span class="db-avatar">@Ui.Initials(group.Winner.CandidateName)</span>
+                            <div class="flex-grow-1">
+                                <div class="fw-semibold">@group.Winner.CandidateName</div>
+                                <div class="small text-muted">@group.Winner.PartyName</div>
+                            </div>
+                            <div class="text-end">
+                                <div class="fw-bold">@group.Winner.Votes.ToString("N0") votes</div>
+                                <div class="small text-success">Margin @(group.Winner.WinningMargin?.ToString("N0") ?? "0")</div>
+                            </div>
+                        </div>
+                    }
+
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-3">
+                            <thead>
+                                <tr><th>#</th><th>Candidate</th><th>Party</th><th class="text-end">Votes</th><th class="text-end">%</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var row in group.Rows)
+                                {
+                                    <tr class="@(row.IsWinner ? "table-success" : "")">
+                                        <td>@row.VoteRank</td>
+                                        <td>@row.CandidateName @if (row.IsWinner) { <i class="bi bi-trophy-fill text-warning ms-1" title="Winner"></i> }</td>
+                                        <td>@row.PartyName</td>
+                                        <td class="text-end">@row.Votes.ToString("N0")</td>
+                                        <td class="text-end">
+                                            <div class="d-flex align-items-center justify-content-end gap-2">
+                                                <div class="progress flex-grow-1 d-none d-sm-flex" style="height: 6px; max-width: 80px;">
+                                                    <div class="progress-bar bg-success" style="width: @(row.VotePercent.ToString(System.Globalization.CultureInfo.InvariantCulture))%"></div>
+                                                </div>
+                                                <span>@row.VotePercent.ToString("0.00")</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="db-chart-box db-chart-sm">
+                        <canvas data-chart-url="@Url.Action("ConstituencyChart", "Results", new { area = "", id = Model.Election.ElectionId, constituencyId = group.ConstituencyId })"
+                                data-chart-type="bar" data-chart-horizontal="true" aria-label="Votes per candidate in @group.ConstituencyCode" role="img"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="~/lib/chart.js/chart.umd.js"></script>
+    <script src="~/js/charts.js" asp-append-version="true"></script>
+}

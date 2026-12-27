@@ -1,0 +1,53 @@
+@model ResultsIndexViewModel
+@{
+    ViewData["Title"] = "Results";
+}
+<div class="db-page-header mb-4">
+    <h1 class="h3 mb-1"><i class="bi bi-bar-chart-line me-2 text-success"></i>Election results</h1>
+    <p class="text-muted mb-0">Results are calculated by the database only after an election is closed.</p>
+</div>
+
+@if (Model.Elections.Count == 0)
+{
+    <div class="db-empty">
+        <i class="bi bi-hourglass"></i>
+        <h2 class="h5">No closed elections yet</h2>
+        <p class="text-muted mb-0">Results appear here as soon as an administrator closes an election.</p>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var election in Model.Elections)
+        {
+            <div class="col-md-6 col-xl-4">
+                <div class="card db-election-card h-100">
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="badge text-bg-light border"><i class="bi @Ui.Icon(election.Type) me-1"></i>@election.Type</span>
+                            <span class="badge text-bg-secondary"><i class="bi bi-lock me-1"></i>Closed</span>
+                        </div>
+                        <h2 class="h5 mb-1">@election.Title</h2>
+                        <div class="small text-muted mb-3">@DisplayTime.LocalDate(election.StartDate)</div>
+
+                        <div class="row text-center g-2 mb-3">
+                            <div class="col-4"><div class="db-mini-stat"><div class="db-mini-value">@election.ConstituencyCount</div><div class="db-mini-label">Seats</div></div></div>
+                            <div class="col-4"><div class="db-mini-stat"><div class="db-mini-value">@election.VotesCast.ToString("N0")</div><div class="db-mini-label">Votes</div></div></div>
+                            <div class="col-4"><div class="db-mini-stat"><div class="db-mini-value">@election.TurnoutPercent.ToString("0.0")%</div><div class="db-mini-label">Turnout</div></div></div>
+                        </div>
+
+                        <div class="progress mb-3" role="progressbar" aria-label="Turnout" aria-valuenow="@election.TurnoutPercent" aria-valuemin="0" aria-valuemax="100" style="height: 6px;">
+                            <div class="progress-bar bg-success" style="width: @(election.TurnoutPercent.ToString(System.Globalization.CultureInfo.InvariantCulture))%"></div>
+                        </div>
+
+                        <div class="mt-auto d-flex flex-wrap gap-2">
+                            <a class="btn btn-success btn-sm" asp-action="Constituency" asp-route-id="@election.ElectionId"><i class="bi bi-pin-map me-1"></i>Constituencies</a>
+                            <a class="btn btn-outline-success btn-sm" asp-action="PartySeats" asp-route-id="@election.ElectionId"><i class="bi bi-flag me-1"></i>Party seats</a>
+                            <a class="btn btn-outline-success btn-sm" asp-action="Turnout" asp-route-id="@election.ElectionId"><i class="bi bi-people me-1"></i>Turnout</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

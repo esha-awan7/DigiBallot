@@ -1,0 +1,72 @@
+@model CandidateFormViewModel
+@{
+    ViewData["Title"] = Model.IsEdit ? "Edit candidate" : "Add candidate";
+}
+<div class="row justify-content-center">
+    <div class="col-md-10 col-lg-7">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-action="Index" asp-route-electionId="@Model.ElectionId">Candidates</a></li>
+                <li class="breadcrumb-item active" aria-current="page">@ViewData["Title"]</li>
+            </ol>
+        </nav>
+        <div class="card db-card">
+            <div class="card-header">
+                <h1 class="h5 mb-0">@ViewData["Title"]</h1>
+                <div class="small text-muted">@Model.ElectionTitle · @Model.RequiredType constituencies only</div>
+            </div>
+            <div class="card-body">
+                <form asp-action="@(Model.IsEdit ? "Edit" : "Create")" asp-route-id="@(Model.IsEdit ? Model.CandidateId.ToString() : null)" method="post" novalidate>
+                    <input type="hidden" asp-for="ElectionId" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="FullName" class="form-label"></label>
+                        <input asp-for="FullName" class="form-control" placeholder="Full name (fictional)" />
+                        <span asp-validation-for="FullName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="ConstituencyId" class="form-label"></label>
+                        <select asp-for="ConstituencyId" class="form-select">
+                            <option value="">Select @Model.RequiredType constituency…</option>
+                            @foreach (var group in Model.Constituencies.GroupBy(c => c.Group))
+                            {
+                                <optgroup label="@group.Key">
+                                    @foreach (var item in group)
+                                    {
+                                        <option value="@item.Id" selected="@(item.Id == Model.ConstituencyId)">@item.Name</option>
+                                    }
+                                </optgroup>
+                            }
+                        </select>
+                        <span asp-validation-for="ConstituencyId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="PartyId" class="form-label"></label>
+                        <select asp-for="PartyId" class="form-select" asp-items="@(new SelectList(Model.Parties, nameof(LookupItem.Id), nameof(LookupItem.Name)))">
+                            <option value="">Independent (no party)</option>
+                        </select>
+                        <span asp-validation-for="PartyId" class="text-danger small"></span>
+                        <div class="form-text">A party may field only one candidate per constituency.</div>
+                    </div>
+
+                    @if (!Model.IsEdit)
+                    {
+                        <div class="alert alert-light border small"><i class="bi bi-clipboard-check me-1"></i>New candidates start as <strong>Pending</strong>. Approve them in scrutiny before opening the election.</div>
+                    }
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a class="btn btn-outline-secondary" asp-action="Index" asp-route-electionId="@Model.ElectionId">Cancel</a>
+                        <button type="submit" class="btn btn-success"><i class="bi bi-check-lg me-1"></i>Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScripts" />
+}

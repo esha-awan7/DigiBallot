@@ -1,0 +1,42 @@
+@model CityFormViewModel
+@{
+    ViewData["Title"] = Model.IsEdit ? "Edit city" : "Add city";
+}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-action="Index">Cities</a></li>
+                <li class="breadcrumb-item active" aria-current="page">@ViewData["Title"]</li>
+            </ol>
+        </nav>
+        <div class="card db-card">
+            <div class="card-header"><h1 class="h5 mb-0">@ViewData["Title"]</h1></div>
+            <div class="card-body">
+                <form asp-action="@(Model.IsEdit ? "Edit" : "Create")" asp-route-id="@(Model.IsEdit ? Model.CityId.ToString() : null)" method="post" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+                    <div class="mb-3">
+                        <label asp-for="ProvinceId" class="form-label"></label>
+                        <select asp-for="ProvinceId" class="form-select" asp-items="@(new SelectList(Model.Provinces, nameof(LookupItem.Id), nameof(LookupItem.Name)))">
+                            <option value="">Select province…</option>
+                        </select>
+                        <span asp-validation-for="ProvinceId" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-4">
+                        <label asp-for="CityName" class="form-label"></label>
+                        <input asp-for="CityName" class="form-control" placeholder="Lahore" />
+                        <span asp-validation-for="CityName" class="text-danger small"></span>
+                    </div>
+                    <div class="d-flex justify-content-end gap-2">
+                        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+                        <button type="submit" class="btn btn-success"><i class="bi bi-check-lg me-1"></i>Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScripts" />
+}

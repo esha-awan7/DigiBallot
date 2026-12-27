@@ -1,0 +1,73 @@
+@model ConstituencyFormViewModel
+@{
+    ViewData["Title"] = Model.IsEdit ? "Edit constituency" : "Add constituency";
+}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-action="Index">Constituencies</a></li>
+                <li class="breadcrumb-item active" aria-current="page">@ViewData["Title"]</li>
+            </ol>
+        </nav>
+        <div class="card db-card">
+            <div class="card-header"><h1 class="h5 mb-0">@ViewData["Title"]</h1></div>
+            <div class="card-body">
+                <form asp-action="@(Model.IsEdit ? "Edit" : "Create")" asp-route-id="@(Model.IsEdit ? Model.ConstituencyId.ToString() : null)" method="post" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Type" class="form-label"></label>
+                        @if (Model.IsEdit)
+                        {
+                            <input type="hidden" asp-for="Type" />
+                            <input type="text" class="form-control" value="@Model.Type" disabled />
+                            <div class="form-text">The type cannot change after creation: voters and candidates depend on it.</div>
+                        }
+                        else
+                        {
+                            <select asp-for="Type" class="form-select">
+                                <option value="NA">NA - National Assembly</option>
+                                <option value="PA">PA - Provincial Assembly</option>
+                            </select>
+                        }
+                        <span asp-validation-for="Type" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Code" class="form-label"></label>
+                        <input asp-for="Code" class="form-control" placeholder="NA-5" />
+                        <span asp-validation-for="Code" class="text-danger small"></span>
+                        <div class="form-text">Must start with the type, for example NA-5 or PA-12. Codes are unique across all provinces.</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="CityId" class="form-label"></label>
+                        <select asp-for="CityId" class="form-select">
+                            <option value="">Select city…</option>
+                            @foreach (var group in Model.Cities.GroupBy(c => c.Group))
+                            {
+                                <optgroup label="@group.Key">
+                                    @foreach (var city in group)
+                                    {
+                                        <option value="@city.Id" selected="@(city.Id == Model.CityId)">@city.Name</option>
+                                    }
+                                </optgroup>
+                            }
+                        </select>
+                        <span asp-validation-for="CityId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+                        <button type="submit" class="btn btn-success"><i class="bi bi-check-lg me-1"></i>Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScripts" />
+}

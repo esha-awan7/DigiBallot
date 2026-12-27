@@ -1,0 +1,118 @@
+@{
+    ViewData["Title"] = "Welcome";
+    ViewData["FullWidth"] = true;
+}
+
+<section class="db-hero">
+    <div class="container-xl py-5">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-8">
+                <span class="badge rounded-pill db-hero-pill mb-3"><i class="bi bi-shield-check me-1"></i>One voter · one vote · secret ballot</span>
+                <h1 class="display-5 fw-bold mb-3">Digital election management and analytics for Pakistan</h1>
+                <p class="lead mb-4 db-hero-lead">
+                    DigiBallot simulates the full election cycle: voter registration with email verification,
+                    admin approval, candidate scrutiny, secure one-time voting in your own halqa,
+                    and instant results with constituency winners, party seats and turnout.
+                </p>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <div class="d-flex flex-wrap gap-2">
+                        @if (User.IsInRole(AppRoles.Admin))
+                        {
+                            <a class="btn btn-warning btn-lg fw-semibold" asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2 me-2"></i>Go to dashboard</a>
+                        }
+                        else
+                        {
+                            <a class="btn btn-warning btn-lg fw-semibold" asp-area="Voter" asp-controller="Profile" asp-action="Index"><i class="bi bi-person-circle me-2"></i>My dashboard</a>
+                            <a class="btn btn-outline-light btn-lg" asp-area="Voter" asp-controller="Voting" asp-action="Index"><i class="bi bi-box2-heart me-2"></i>Vote</a>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="d-flex flex-wrap gap-2">
+                        <a class="btn btn-warning btn-lg fw-semibold" asp-controller="Account" asp-action="Register"><i class="bi bi-person-plus me-2"></i>Register as a voter</a>
+                        <a class="btn btn-outline-light btn-lg" asp-controller="Account" asp-action="Login"><i class="bi bi-box-arrow-in-right me-2"></i>Log in</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="how-it-works" class="py-5">
+    <div class="container-xl">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">How it works</h2>
+            <p class="text-muted">Four steps from registration to results</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="card db-step h-100">
+                    <div class="card-body">
+                        <div class="db-step-number">1</div>
+                        <h3 class="h5">Register</h3>
+                        <p class="text-muted mb-0">Create an account with your sample CNIC, union council, polling station and your NA and PA constituencies.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="card db-step h-100">
+                    <div class="card-body">
+                        <div class="db-step-number">2</div>
+                        <h3 class="h5">Verify your email</h3>
+                        <p class="text-muted mb-0">Enter the 6-digit code sent to your email. It is single-use, expires in 5 minutes and allows 5 attempts.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="card db-step h-100">
+                    <div class="card-body">
+                        <div class="db-step-number">3</div>
+                        <h3 class="h5">Get approved and vote</h3>
+                        <p class="text-muted mb-0">After admin approval you see the active elections you are eligible for and vote once for an approved candidate of your own halqa.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="card db-step h-100">
+                    <div class="card-body">
+                        <div class="db-step-number">4</div>
+                        <h3 class="h5">See the results</h3>
+                        <p class="text-muted mb-0">When an election closes, see winners, margins, party seats and turnout by province, city and constituency.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 db-section-alt">
+    <div class="container-xl">
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-5">
+                <h2 class="fw-bold mb-3">Integrity built into the database</h2>
+                <p class="text-muted">
+                    The rules are not only checked by the website. SQL Server itself enforces them,
+                    so a vote that breaks a rule is refused even if someone bypasses the application.
+                </p>
+            </div>
+            <div class="col-lg-7">
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <div class="db-feature"><i class="bi bi-1-circle"></i><div><strong>One vote per election</strong><br /><span class="text-muted small">A unique key on (voter, election) blocks any second vote.</span></div></div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="db-feature"><i class="bi bi-incognito"></i><div><strong>Secret ballot</strong><br /><span class="text-muted small">Ballots have no voter column; who voted and what was voted live in separate tables.</span></div></div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="db-feature"><i class="bi bi-arrow-repeat"></i><div><strong>All or nothing</strong><br /><span class="text-muted small">sp_CastVote runs in one transaction and rolls back on any failed check.</span></div></div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="db-feature"><i class="bi bi-journal-check"></i><div><strong>Full audit trail</strong><br /><span class="text-muted small">Triggers log every change to elections and candidates, with who made it.</span></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

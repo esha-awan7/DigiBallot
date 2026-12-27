@@ -1,0 +1,78 @@
+@model TurnoutViewModel
+@{
+    ViewData["Title"] = "Turnout";
+    ViewData["ResultsTab"] = "Turnout";
+    var options = new[] { "Province", "City", "Constituency", "Overall" };
+}
+<partial name="_ResultsNav" model="Model.Election" />
+
+@if (Model.Overall is not null)
+{
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card db-kpi db-kpi-success h-100"><div class="card-body d-flex gap-3">
+                <div class="db-kpi-icon"><i class="bi bi-percent"></i></div>
+                <div><div class="db-kpi-title">Overall turnout</div><div class="db-kpi-value">@Model.Overall.TurnoutPercent.ToString("0.00")%</div><div class="db-kpi-sub">Votes cast ÷ eligible voters × 100</div></div>
+            </div></div>
+        </div>
+        <div class="col-md-4">
+            <div class="card db-kpi db-kpi-primary h-100"><div class="card-body d-flex gap-3">
+                <div class="db-kpi-icon"><i class="bi bi-check2-square"></i></div>
+                <div><div class="db-kpi-title">Votes cast</div><div class="db-kpi-value">@Model.Overall.VotesCast.ToString("N0")</div><div class="db-kpi-sub">Voters who took part</div></div>
+            </div></div>
+        </div>
+        <div class="col-md-4">
+            <div class="card db-kpi db-kpi-info h-100"><div class="card-body d-flex gap-3">
+                <div class="db-kpi-icon"><i class="bi bi-people"></i></div>
+                <div><div class="db-kpi-title">Eligible voters</div><div class="db-kpi-value">@Model.Overall.EligibleVoters.ToString("N0")</div><div class="db-kpi-sub">On the eligibility list</div></div>
+            </div></div>
+        </div>
+    </div>
+}
+
+<div class="card db-card">
+    <div class="card-header d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+        <h2 class="h5 mb-0">Turnout by @Model.GroupBy.ToLowerInvariant()</h2>
+        <div class="btn-group btn-group-sm" role="group" aria-label="Group turnout by">
+            @foreach (var option in options)
+            {
+                <a class="btn @(option == Model.GroupBy ? "btn-success" : "btn-outline-success")"
+                   asp-action="Turnout" asp-route-id="@Model.Election.ElectionId" asp-route-groupBy="@option">@option</a>
+            }
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="db-chart-box db-chart-lg">
+                    <canvas data-chart-url="@Url.Action("TurnoutChart", "Results", new { area = "", id = Model.Election.ElectionId, groupBy = Model.GroupBy })"
+                            data-chart-type="bar" data-chart-percent="true" role="img" aria-label="Turnout by @Model.GroupBy"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle">
+                        <thead><tr><th>@Model.GroupBy</th><th class="text-end">Eligible</th><th class="text-end">Voted</th><th class="text-end">Turnout</th></tr></thead>
+                        <tbody>
+                            @foreach (var row in Model.Rows)
+                            {
+                                <tr>
+                                    <td>@row.GroupName</td>
+                                    <td class="text-end">@row.EligibleVoters.ToString("N0")</td>
+                                    <td class="text-end">@row.VotesCast.ToString("N0")</td>
+                                    <td class="text-end fw-semibold">@row.TurnoutPercent.ToString("0.00")%</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <p class="small text-muted mb-0"><i class="bi bi-incognito me-1"></i>Only counts are shown. Who voted is never linked to what was voted.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/chart.js/chart.umd.js"></script>
+    <script src="~/js/charts.js" asp-append-version="true"></script>
+}

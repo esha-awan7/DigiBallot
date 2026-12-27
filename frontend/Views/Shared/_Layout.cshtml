@@ -1,0 +1,186 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    var area = ViewContext.RouteData.Values["area"]?.ToString() ?? string.Empty;
+    var isAdmin = User.IsInRole(AppRoles.Admin);
+    var isVoter = User.IsInRole(AppRoles.Voter);
+    var fullWidth = ViewData["FullWidth"] as bool? == true;
+
+    string Active(string controllerName, string? areaName = null) =>
+        string.Equals(controller, controllerName, StringComparison.OrdinalIgnoreCase) &&
+        (areaName is null || string.Equals(area, areaName, StringComparison.OrdinalIgnoreCase))
+            ? "active" : string.Empty;
+
+    var moreActive = new[] { "Provinces", "Cities", "Constituencies", "Parties", "AuditLogs", "Settings" }
+        .Contains(controller, StringComparer.OrdinalIgnoreCase) ? "active" : string.Empty;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="DigiBallot - digital election management and analytics simulation (academic project, sample data only)." />
+    <title>@ViewData["Title"] · DigiBallot</title>
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <a class="visually-hidden-focusable db-skip-link" href="#main">Skip to content</a>
+
+    <nav class="navbar navbar-expand-lg navbar-dark db-navbar sticky-top" aria-label="Main navigation">
+        <div class="container-xl">
+            <a class="navbar-brand d-flex align-items-center gap-2" asp-area="" asp-controller="Home" asp-action="Index">
+                <span class="db-brand-mark"><i class="bi bi-check2-square"></i></span>
+                <span class="fw-bold">Digi<span class="db-brand-accent">Ballot</span></span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                    aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4">
+                    @if (isAdmin)
+                    {
+                        <li class="nav-item"><a class="nav-link @Active("Dashboard", "Admin")" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Elections", "Admin")" asp-area="Admin" asp-controller="Elections" asp-action="Index">Elections</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Candidates", "Admin")" asp-area="Admin" asp-controller="Candidates" asp-action="Index">Candidates</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Voters", "Admin")" asp-area="Admin" asp-controller="Voters" asp-action="Index">Voters</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Results")" asp-area="" asp-controller="Results" asp-action="Index">Results</a></li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle @moreActive" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">More</a>
+                            <ul class="dropdown-menu">
+                                <li><h6 class="dropdown-header">Master data</h6></li>
+                                <li><a class="dropdown-item" asp-area="Admin" asp-controller="Provinces" asp-action="Index">Provinces</a></li>
+                                <li><a class="dropdown-item" asp-area="Admin" asp-controller="Cities" asp-action="Index">Cities</a></li>
+                                <li><a class="dropdown-item" asp-area="Admin" asp-controller="Constituencies" asp-action="Index">Constituencies</a></li>
+                                <li><a class="dropdown-item" asp-area="Admin" asp-controller="Parties" asp-action="Index">Political parties</a></li>
+                                <li><hr class="dropdown-divider" /></li>
+                                <li><h6 class="dropdown-header">System</h6></li>
+                                <li><a class="dropdown-item" asp-area="Admin" asp-controller="AuditLogs" asp-action="Index">Audit log</a></li>
+                                <li><a class="dropdown-item" asp-area="Admin" asp-controller="Settings" asp-action="Index">Settings</a></li>
+                            </ul>
+                        </li>
+                    }
+                    else if (isVoter)
+                    {
+                        <li class="nav-item"><a class="nav-link @Active("Home")" asp-area="" asp-controller="Home" asp-action="Index">Home</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Profile", "Voter")" asp-area="Voter" asp-controller="Profile" asp-action="Index">My dashboard</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Voting", "Voter")" asp-area="Voter" asp-controller="Voting" asp-action="Index">Vote</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Results")" asp-area="" asp-controller="Results" asp-action="Index">Results</a></li>
+                    }
+                    else
+                    {
+                        <li class="nav-item"><a class="nav-link @Active("Home")" asp-area="" asp-controller="Home" asp-action="Index">Home</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/#how-it-works">How it works</a></li>
+                    }
+                </ul>
+
+                <div class="d-flex align-items-center gap-2">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <div class="dropdown">
+                            <button class="btn btn-sm db-user-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <span class="db-avatar-sm">@Ui.Initials(User.Identity.Name ?? "?")</span>
+                                <span class="d-none d-md-inline ms-1">@User.Identity.Name</span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow">
+                                <li><span class="dropdown-item-text small text-muted">Signed in as<br /><strong>@(isAdmin ? "Administrator" : "Voter")</strong></span></li>
+                                <li><hr class="dropdown-divider" /></li>
+                                @if (isVoter)
+                                {
+                                    <li><a class="dropdown-item" asp-area="Voter" asp-controller="Profile" asp-action="Index"><i class="bi bi-person me-2"></i>My profile</a></li>
+                                }
+                                <li>
+                                    <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                                        <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Log out</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    }
+                    else
+                    {
+                        <a class="btn btn-sm db-btn-login" asp-area="" asp-controller="Account" asp-action="Login">Login</a>
+                        <a class="btn btn-sm db-btn-register" asp-area="" asp-controller="Account" asp-action="Register">Sign Up</a>
+                    }
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main id="main" class="flex-grow-1 @(fullWidth ? string.Empty : "py-4")">
+        @if (fullWidth)
+        {
+            <div class="container-xl pt-3"><partial name="_Alerts" /></div>
+            @RenderBody()
+        }
+        else
+        {
+            <div class="container-xl">
+                <partial name="_Alerts" />
+                @RenderBody()
+            </div>
+        }
+    </main>
+
+    <footer class="db-footer mt-auto">
+        <div class="container-xl db-footer-main">
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6">
+                    <div class="db-footer-brand"><span class="db-footer-mark"><i class="bi bi-check2"></i></span><span>Digi<b>Ballot</b></span></div>
+                    <p class="db-footer-about">A digital election management and analytics simulation for Pakistan: one voter, one vote, a secret ballot and instant results.</p>
+                    <div class="db-footer-badges"><span>Secret ballot</span><span>One vote</span><span>Audit trail</span></div>
+                </div>
+                <div class="col-lg-2 col-md-3 col-6">
+                    <h4>Explore</h4>
+                    <ul>
+                        <li><a asp-area="" asp-controller="Home" asp-action="Index">Home</a></li>
+                        <li><a href="/#how-it-works">How it works</a></li>
+                        <li><a asp-area="" asp-controller="Results" asp-action="Index">Results</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-2 col-md-3 col-6">
+                    <h4>Voters</h4>
+                    <ul>
+                        @if (isAdmin)
+                        {
+                            <li><a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                        }
+                        else if (isVoter)
+                        {
+                            <li><a asp-area="Voter" asp-controller="Profile" asp-action="Index">My dashboard</a></li>
+                            <li><a asp-area="Voter" asp-controller="Voting" asp-action="Index">Vote</a></li>
+                        }
+                        else
+                        {
+                            <li><a asp-area="" asp-controller="Account" asp-action="Register">Register</a></li>
+                            <li><a asp-area="" asp-controller="Account" asp-action="Login">Login</a></li>
+                        }
+                    </ul>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <h4>Contact</h4>
+                    <ul class="db-footer-contact">
+                        <li><i class="bi bi-envelope"></i><a href="mailto:digiballot.support@gmail.com">digiballot.support@gmail.com</a></li>
+                        <li><i class="bi bi-geo-alt"></i><span>UET Lahore, Data Science Department</span></li>
+                        <li><i class="bi bi-clock"></i><span>Mon to Fri, 9 am to 5 pm</span></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="db-footer-bar">
+                <span>&copy; 2026 DigiBallot. All rights reserved.</span>
+                <span>UET Lahore &middot; Data Science</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

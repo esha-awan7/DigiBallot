@@ -1,0 +1,63 @@
+@model ApprovalSettingsViewModel
+@{
+    ViewData["Title"] = "Settings";
+    var delayChoices = ApprovalSettingsViewModel.DelayChoices.Append(Model.DelayMinutes).Distinct().OrderBy(x => x).ToList();
+}
+<div class="db-page-header mb-4">
+    <h1 class="h3 mb-1"><i class="bi bi-sliders me-2 text-success"></i>Settings</h1>
+    <p class="text-muted mb-0">Election rules the administrator controls.</p>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <form method="post" asp-action="Index" novalidate>
+            <div class="card db-card">
+                <div class="card-header"><h2 class="h6 mb-0"><i class="bi bi-person-check me-1"></i>Voter approval</h2></div>
+                <div class="card-body">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+                    <p class="text-muted small">What happens after a voter verifies their email with the OTP code:</p>
+
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="radio" name="Mode" id="mode-instant" value="Instant" checked="@(Model.Mode == ApprovalMode.Instant)" />
+                        <label class="form-check-label" for="mode-instant"><strong>Instant</strong><br /><span class="text-muted small">The voter is approved the moment the email is verified and can vote in every open or upcoming election.</span></label>
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="radio" name="Mode" id="mode-delayed" value="Delayed" checked="@(Model.Mode == ApprovalMode.Delayed)" />
+                        <label class="form-check-label" for="mode-delayed"><strong>After a delay</strong><br /><span class="text-muted small">The voter is approved automatically after the delay below. Until then you can still reject a suspicious voter on the Voters page.</span></label>
+                        <div class="d-flex align-items-center gap-2 mt-2">
+                            <label for="DelayMinutes" class="small text-muted mb-0">Delay</label>
+                            <select name="DelayMinutes" id="DelayMinutes" class="form-select form-select-sm w-auto">
+                                @foreach (var minutes in delayChoices)
+                                {
+                                    <option value="@minutes" selected="@(minutes == Model.DelayMinutes)">@minutes @(minutes == 1 ? "minute" : "minutes")</option>
+                                }
+                            </select>
+                            <span class="small text-muted">Used only when "After a delay" is selected.</span>
+                        </div>
+                        <span asp-validation-for="DelayMinutes" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="radio" name="Mode" id="mode-manual" value="Manual" checked="@(Model.Mode == ApprovalMode.Manual)" />
+                        <label class="form-check-label" for="mode-manual"><strong>Manual</strong><br /><span class="text-muted small">The voter stays Pending until an administrator approves them (the original behaviour).</span></label>
+                    </div>
+
+                    <div class="alert alert-light border small mb-0">
+                        <i class="bi bi-info-circle me-1"></i>
+                        In every mode the administrator can reject a voter at any time, and a voter cannot change their own constituency.
+                        The rule applies to voters who verify their email from now on. In "After a delay" mode, Pending voters whose verification time is already
+                        recorded are approved once their delay has passed.
+                    </div>
+                </div>
+                <div class="card-footer bg-white d-flex justify-content-end">
+                    <button type="submit" class="btn btn-success"><i class="bi bi-save me-1"></i>Save settings</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScripts" />
+}

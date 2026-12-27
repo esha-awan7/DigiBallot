@@ -1,0 +1,102 @@
+@model VoterIndexViewModel
+@{
+    ViewData["Title"] = "Voters";
+    var total = Model.PendingCount + Model.ApprovedCount + Model.RejectedCount;
+}
+<div class="db-page-header mb-4">
+    <h1 class="h3 mb-1"><i class="bi bi-people me-2 text-success"></i>Voters</h1>
+    <p class="text-muted mb-1">Review registrations, approve or reject voters, and correct their details.</p>
+    <p class="small text-muted mb-0">
+        Approval mode:
+        <strong>@(Model.Approval.Mode switch
+        {
+            ApprovalMode.Instant => "Instant",
+            ApprovalMode.Delayed => $"After {Model.Approval.DelayMinutes} minute(s)",
+            _ => "Manual"
+        })</strong>
+        &middot; <a asp-controller="Settings" asp-action="Index">change</a>
+    </p>
+</div>
+
+<ul class="nav nav-pills db-pills mb-3">
+    <li class="nav-item"><a class="nav-link @(Model.Status is null ? "active" : "")" asp-action="Index" asp-route-search="@Model.Search">All <span class="badge text-bg-light ms-1">@total.ToString("N0")</span></a></li>
+    <li class="nav-item"><a class="nav-link @(Model.Status == ReviewStatus.Pending ? "active" : "")" asp-action="Index" asp-route-status="Pending" asp-route-search="@Model.Search">Pending <span class="badge text-bg-warning ms-1">@Model.PendingCount.ToString("N0")</span></a></li>
+    <li class="nav-item"><a class="nav-link @(Model.Status == ReviewStatus.Approved ? "active" : "")" asp-action="Index" asp-route-status="Approved" asp-route-search="@Model.Search">Approved <span class="badge text-bg-success ms-1">@Model.ApprovedCount.ToString("N0")</span></a></li>
+    <li class="nav-item"><a class="nav-link @(Model.Status == ReviewStatus.Rejected ? "active" : "")" asp-action="Index" asp-route-status="Rejected" asp-route-search="@Model.Search">Rejected <span class="badge text-bg-danger ms-1">@Model.RejectedCount.ToString("N0")</span></a></li>
+</ul>
+
+<div class="card db-card">
+    <div class="card-header">
+        <form method="get" asp-action="Index" class="d-flex gap-2">
+            @if (Model.Status.HasValue)
+            {
+                <input type="hidden" name="status" value="@Model.Status" />
+            }
+            <input type="search" name="search" value="@Model.Search" class="form-control" placeholder="Search by name, email or sample CNIC" aria-label="Search voters" />
+            <button type="submit" class="btn btn-success"><i class="bi bi-search"></i><span class="d-none d-md-inline ms-1">Search</span></button>
+            @if (!string.IsNullOrWhiteSpace(Model.Search))
+            {
+                <a class="btn btn-outline-secondary" asp-action="Index" asp-route-status="@Model.Status">Clear</a>
+            }
+        </form>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>Voter</th><th>Sample CNIC</th><th>NA / PA</th><th>Email</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+                @if (Model.Voters.Items.Count == 0)
+                {
+                    <tr><td colspan="6" class="text-center text-muted py-4">No voters found.</td></tr>
+                }
+                @foreach (var v in Model.Voters.Items)
+                {
+                    <tr>
+                        <td>
+                            <a class="fw-semibold" asp-action="Details" asp-route-id="@v.VoterId">@v.FullName</a>
+                            <div class="small text-muted">@v.Email</div>
+                        </td>
+                        <td class="font-monospace small">@v.SampleCnic</td>
+                        <td class="small">@(v.NaCode ?? "-") / @(v.PaCode ?? "-")</td>
+                        <td>
+                            @if (v.IsEmailVerified)
+                            {
+                                <span class="badge text-bg-light border"><i class="bi bi-patch-check-fill text-success me-1"></i>Verified</span>
+                            }
+                            else
+                            {
+                                <span class="badge text-bg-light border"><i class="bi bi-envelope-exclamation text-warning me-1"></i>Unverified</span>
+                            }
+                        </td>
+                        <td>
+                            <span class="badge @Ui.Badge(v.ApprovalStatus)">@v.ApprovalStatus</span>
+                            @if (Model.AutoApproveAtUtc(v) is DateTime autoApproveAt)
+                            {
+                                <div class="small text-muted mt-1"><i class="bi bi-clock me-1"></i>auto-approves @DisplayTime.FromUtc(autoApproveAt)</div>
+                            }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            @if (v.ApprovalStatus != ReviewStatus.Approved && v.IsEmailVerified)
+                            {
+                                <form asp-action="Approve" asp-route-id="@v.VoterId" method="post" class="d-inline">
+                                    <input type="hidden" name="returnTo" value="list" />
+                                    <button type="submit" class="btn btn-sm btn-success" title="Approve"><i class="bi bi-check-lg"></i><span class="visually-hidden">Approve</span></button>
+                                </form>
+                            }
+                            @if (v.ApprovalStatus != ReviewStatus.Rejected)
+                            {
+                                <form asp-action="Reject" asp-route-id="@v.VoterId" method="post" class="d-inline" data-confirm="Reject @v.FullName?">
+                                    <input type="hidden" name="returnTo" value="list" />
+                                    <button type="submit" class="btn btn-sm btn-outline-warning" title="Reject"><i class="bi bi-x-lg"></i><span class="visually-hidden">Reject</span></button>
+                                </form>
+                            }
+                            <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@v.VoterId" title="Details"><i class="bi bi-eye"></i><span class="visually-hidden">Details</span></a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="card-body pt-0">
+        <partial name="_Pager" model="Model.Voters" />
+    </div>
+</div>

@@ -1,0 +1,140 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Admin dashboard";
+}
+<div class="db-page-header mb-4 d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3">
+    <div>
+        <h1 class="h3 mb-1"><i class="bi bi-speedometer2 me-2 text-success"></i>Admin dashboard</h1>
+        <p class="text-muted mb-0">Registration, verification, election and results at a glance.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        @if (Model.PendingVoters > 0)
+        {
+            <a class="btn btn-warning btn-sm" asp-controller="Voters" asp-action="Index" asp-route-status="Pending">
+                <i class="bi bi-person-exclamation me-1"></i>@Model.PendingVoters voter(s) to review
+            </a>
+        }
+        @if (Model.PendingCandidates > 0)
+        {
+            <a class="btn btn-outline-warning btn-sm" asp-controller="Candidates" asp-action="Index" asp-route-status="Pending">
+                <i class="bi bi-person-badge me-1"></i>@Model.PendingCandidates candidate(s) in scrutiny
+            </a>
+        }
+        <a class="btn btn-success btn-sm" asp-controller="Elections" asp-action="Create"><i class="bi bi-plus-lg me-1"></i>New election</a>
+    </div>
+</div>
+
+<partial name="_KpiCards" model="Model.Kpis" />
+
+<div class="row g-4 mt-1">
+    <div class="col-lg-4">
+        <div class="card db-card h-100">
+            <div class="card-header"><h2 class="h6 mb-0">Approved vs registered voters</h2></div>
+            <div class="card-body">
+                <div class="db-chart-box">
+                    <canvas data-chart-url="@Url.Action("VoterStatusChart")" data-chart-type="doughnut" role="img" aria-label="Voters by approval status"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card db-card h-100">
+            <div class="card-header"><h2 class="h6 mb-0">Voters by province</h2></div>
+            <div class="card-body">
+                <div class="db-chart-box">
+                    <canvas data-chart-url="@Url.Action("VotersByProvinceChart")" data-chart-type="bar" role="img" aria-label="Registered and approved voters by province"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card db-card h-100">
+            <div class="card-header"><h2 class="h6 mb-0">OTP verification</h2></div>
+            <div class="card-body">
+                <div class="db-chart-box">
+                    <canvas data-chart-url="@Url.Action("OtpChart")" data-chart-type="pie" role="img" aria-label="Verified versus unused codes"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.ActiveElections.Count > 0)
+{
+    <div class="card db-card mt-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h2 class="h6 mb-0"><i class="bi bi-broadcast text-success me-1"></i>Elections in progress</h2>
+            <span class="small text-muted">Participation only; results appear after closing</span>
+        </div>
+        <div class="list-group list-group-flush">
+            @foreach (var election in Model.ActiveElections)
+            {
+                var progress = election.EligibleCount == 0 ? 0m : Math.Round(100m * election.VotesCast / election.EligibleCount, 1);
+                <a class="list-group-item list-group-item-action py-3" asp-controller="Elections" asp-action="Details" asp-route-id="@election.ElectionId">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div><strong>@election.Title</strong> <span class="small text-muted ms-1">@election.Type · ends @DisplayTime.Local(election.EndDate)</span></div>
+                        <span class="small">@election.VotesCast.ToString("N0") / @election.EligibleCount.ToString("N0") voted (@progress.ToString("0.0")%)</span>
+                    </div>
+                    <div class="progress" style="height: 6px;">
+                        <div class="progress-bar bg-success" style="width: @(progress.ToString(System.Globalization.CultureInfo.InvariantCulture))%"></div>
+                    </div>
+                </a>
+            }
+        </div>
+    </div>
+}
+
+<div class="card db-card mt-4">
+    <div class="card-header d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+        <h2 class="h6 mb-0"><i class="bi bi-trophy me-1 text-warning"></i>Results of a closed election</h2>
+        @if (Model.ClosedElections.Count > 0)
+        {
+            <form method="get" asp-action="Index" class="d-flex gap-2 align-items-center">
+                <select name="electionId" class="form-select form-select-sm" onchange="this.form.submit()" aria-label="Closed election">
+                    @foreach (var e in Model.ClosedElections)
+                    {
+                        <option value="@e.Id" selected="@(e.Id == Model.SelectedElectionId)">@e.Name</option>
+                    }
+                </select>
+                <noscript><button class="btn btn-sm btn-success" type="submit">Show</button></noscript>
+            </form>
+        }
+    </div>
+    <div class="card-body">
+        @if (Model.SelectedElectionId is null)
+        {
+            <div class="db-empty py-4">
+                <i class="bi bi-hourglass"></i>
+                <p class="text-muted mb-0">No election has been closed yet. Close an election to see its results here.</p>
+            </div>
+        }
+        else
+        {
+            <partial name="_KpiCards" model="Model.ElectionKpis" />
+            <div class="row g-4 mt-1">
+                <div class="col-lg-6">
+                    <h3 class="h6 text-muted">Party seats</h3>
+                    <div class="db-chart-box">
+                        <canvas data-chart-url="@Url.Action("PartySeatsChart", new { electionId = Model.SelectedElectionId })" data-chart-type="bar" role="img" aria-label="Seats by party"></canvas>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <h3 class="h6 text-muted">Province-wise turnout comparison</h3>
+                    <div class="db-chart-box">
+                        <canvas data-chart-url="@Url.Action("ProvinceTurnoutChart", new { electionId = Model.SelectedElectionId })" data-chart-type="bar" data-chart-percent="true" role="img" aria-label="Turnout by province"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-3 d-flex flex-wrap gap-2">
+                <a class="btn btn-outline-success btn-sm" asp-area="" asp-controller="Results" asp-action="Constituency" asp-route-id="@Model.SelectedElectionId"><i class="bi bi-pin-map me-1"></i>Constituency winners</a>
+                <a class="btn btn-outline-success btn-sm" asp-area="" asp-controller="Results" asp-action="PartySeats" asp-route-id="@Model.SelectedElectionId"><i class="bi bi-flag me-1"></i>Party seats</a>
+                <a class="btn btn-outline-success btn-sm" asp-area="" asp-controller="Results" asp-action="Turnout" asp-route-id="@Model.SelectedElectionId"><i class="bi bi-people me-1"></i>Turnout details</a>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/chart.js/chart.umd.js"></script>
+    <script src="~/js/charts.js" asp-append-version="true"></script>
+}

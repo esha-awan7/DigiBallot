@@ -1,0 +1,122 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Register";
+}
+<div class="row justify-content-center">
+    <div class="col-lg-10 col-xl-9">
+        <div class="card db-auth-card shadow-sm">
+            <div class="row g-0">
+                <div class="col-md-4 db-auth-side d-none d-md-flex flex-column justify-content-between p-4">
+                    <div>
+                        <h2 class="h4 fw-bold"><i class="bi bi-person-plus me-2"></i>Voter registration</h2>
+                        <p class="small mb-4">Register once to take part in every election you are eligible for.</p>
+                        <ul class="list-unstyled small db-auth-steps">
+                            <li><i class="bi bi-1-circle-fill"></i> Fill in this form</li>
+                            <li><i class="bi bi-2-circle"></i> Verify your email with a 6-digit code</li>
+                            <li><i class="bi bi-3-circle"></i> Wait for admin approval</li>
+                            <li><i class="bi bi-4-circle"></i> Vote in your own halqa</li>
+                        </ul>
+                    </div>
+                    <p class="small mb-0 opacity-75">Use sample data only. Do not enter a real CNIC.</p>
+                </div>
+                <div class="col-md-8 p-4 p-lg-5">
+                    <h1 class="h4 mb-4">Create your voter account</h1>
+                    <form asp-action="Register" method="post" novalidate>
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+
+                        <h2 class="db-form-section">Account</h2>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="FullName" class="form-label"></label>
+                                <input asp-for="FullName" class="form-control" autocomplete="name" />
+                                <span asp-validation-for="FullName" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="Email" class="form-label"></label>
+                                <input asp-for="Email" class="form-control" autocomplete="email" />
+                                <span asp-validation-for="Email" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="Password" class="form-label"></label>
+                                <input asp-for="Password" class="form-control" autocomplete="new-password" />
+                                <span asp-validation-for="Password" class="text-danger small"></span>
+                                <div class="form-text">At least 8 characters with a letter and a digit.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="ConfirmPassword" class="form-label"></label>
+                                <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+                                <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <h2 class="db-form-section">Voter details (sample data)</h2>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label asp-for="SampleCnic" class="form-label"></label>
+                                <input asp-for="SampleCnic" class="form-control" placeholder="12345-1234567-1" inputmode="numeric" />
+                                <span asp-validation-for="SampleCnic" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="UnionCouncil" class="form-label"></label>
+                                <input asp-for="UnionCouncil" class="form-control" placeholder="UC-12" />
+                                <span asp-validation-for="UnionCouncil" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="PollingStationNo" class="form-label"></label>
+                                <input asp-for="PollingStationNo" class="form-control" placeholder="PS-045" />
+                                <span asp-validation-for="PollingStationNo" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <h2 class="db-form-section">Your constituencies (halqa)</h2>
+                        <div class="row g-3" id="constituencyPicker"
+                             data-cities-url="@Url.Action("Cities", "Account")"
+                             data-constituencies-url="@Url.Action("Constituencies", "Account")"
+                             data-selected-city="@Model.CityId"
+                             data-selected-na="@Model.NaConstituencyId"
+                             data-selected-pa="@Model.PaConstituencyId">
+                            <div class="col-md-6">
+                                <label asp-for="ProvinceId" class="form-label"></label>
+                                <select asp-for="ProvinceId" class="form-select" asp-items="@(new SelectList(Model.Provinces, nameof(LookupItem.Id), nameof(LookupItem.Name)))">
+                                    <option value="">Select province…</option>
+                                </select>
+                                <span asp-validation-for="ProvinceId" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="CityId" class="form-label"></label>
+                                <select asp-for="CityId" class="form-select" disabled>
+                                    <option value="">Select province first</option>
+                                </select>
+                                <span asp-validation-for="CityId" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="NaConstituencyId" class="form-label"></label>
+                                <select asp-for="NaConstituencyId" class="form-select" disabled>
+                                    <option value="">Select city first</option>
+                                </select>
+                                <span asp-validation-for="NaConstituencyId" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="PaConstituencyId" class="form-label"></label>
+                                <select asp-for="PaConstituencyId" class="form-select" disabled>
+                                    <option value="">Select city first</option>
+                                </select>
+                                <span asp-validation-for="PaConstituencyId" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mt-4">
+                            <span class="small text-muted">Already registered? <a asp-action="Login">Log in</a></span>
+                            <button type="submit" class="btn btn-success btn-lg px-4"><i class="bi bi-send me-2"></i>Register and send code</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScripts" />
+    <script src="~/js/register.js" asp-append-version="true"></script>
+}

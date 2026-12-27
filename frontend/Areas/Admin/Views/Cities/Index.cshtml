@@ -1,0 +1,50 @@
+@model CityIndexViewModel
+@{
+    ViewData["Title"] = "Cities";
+}
+<div class="db-page-header mb-4 d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3">
+    <div>
+        <h1 class="h3 mb-1"><i class="bi bi-buildings me-2 text-success"></i>Cities</h1>
+        <p class="text-muted mb-0">Each city belongs to one province and holds constituencies.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <form method="get" asp-action="Index" class="d-flex gap-2">
+            <select name="provinceId" class="form-select" onchange="this.form.submit()" aria-label="Filter by province">
+                <option value="">All provinces</option>
+                @foreach (var p in Model.Provinces)
+                {
+                    <option value="@p.Id" selected="@(p.Id == Model.ProvinceId)">@p.Name</option>
+                }
+            </select>
+        </form>
+        <a class="btn btn-success text-nowrap" asp-action="Create" asp-route-provinceId="@Model.ProvinceId"><i class="bi bi-plus-lg me-1"></i>Add city</a>
+    </div>
+</div>
+
+<div class="card db-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>City</th><th>Province</th><th class="text-end">Constituencies</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+                @if (Model.Cities.Count == 0)
+                {
+                    <tr><td colspan="4" class="text-center text-muted py-4">No cities found.</td></tr>
+                }
+                @foreach (var c in Model.Cities)
+                {
+                    <tr>
+                        <td class="fw-semibold">@c.CityName</td>
+                        <td>@c.ProvinceName</td>
+                        <td class="text-end">@c.ConstituencyCount</td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@c.CityId"><i class="bi bi-pencil"></i><span class="visually-hidden">Edit</span></a>
+                            <form asp-action="Delete" asp-route-id="@c.CityId" method="post" class="d-inline" data-confirm="Delete city @c.CityName?">
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i><span class="visually-hidden">Delete</span></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

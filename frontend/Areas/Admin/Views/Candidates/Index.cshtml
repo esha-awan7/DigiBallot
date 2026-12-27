@@ -1,0 +1,102 @@
+@model CandidateIndexViewModel
+@{
+    ViewData["Title"] = "Candidates";
+}
+<div class="db-page-header mb-4 d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3">
+    <div>
+        <h1 class="h3 mb-1"><i class="bi bi-person-badge me-2 text-success"></i>Candidates and scrutiny</h1>
+        <p class="text-muted mb-0">
+            @if (Model.SelectedElectionTitle is not null)
+            {
+                <span>Showing <strong>@Model.SelectedElectionTitle</strong>.</span>
+            }
+            Only Approved candidates appear on the ballot. Changes are allowed only while an election is Upcoming.
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <form method="get" asp-action="Index" class="d-flex flex-wrap gap-2">
+            <select name="electionId" class="form-select" onchange="this.form.submit()" aria-label="Filter by election">
+                <option value="">All elections</option>
+                @foreach (var e in Model.Elections)
+                {
+                    <option value="@e.Id" selected="@(e.Id == Model.ElectionId)">@e.Name (@e.Group)</option>
+                }
+            </select>
+            <select name="status" class="form-select" onchange="this.form.submit()" aria-label="Filter by scrutiny status">
+                <option value="">Any status</option>
+                <option value="Pending" selected="@(Model.Status == ReviewStatus.Pending)">Pending</option>
+                <option value="Approved" selected="@(Model.Status == ReviewStatus.Approved)">Approved</option>
+                <option value="Rejected" selected="@(Model.Status == ReviewStatus.Rejected)">Rejected</option>
+            </select>
+        </form>
+        @if (Model.ElectionId.HasValue && Model.SelectedElectionIsEditable)
+        {
+            <a class="btn btn-success text-nowrap" asp-action="Create" asp-route-electionId="@Model.ElectionId"><i class="bi bi-plus-lg me-1"></i>Add candidate</a>
+        }
+    </div>
+</div>
+
+@if (!Model.ElectionId.HasValue)
+{
+    <div class="alert alert-light border small"><i class="bi bi-info-circle me-1"></i>Choose an Upcoming election above to add candidates to it.</div>
+}
+
+<div class="card db-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr><th>Candidate</th><th>Party</th><th>Seat</th>@if (!Model.ElectionId.HasValue) { <th>Election</th> }<th>Scrutiny</th><th class="text-end">Actions</th></tr>
+            </thead>
+            <tbody>
+                @if (Model.Candidates.Count == 0)
+                {
+                    <tr><td colspan="6" class="text-center text-muted py-4">No candidates found.</td></tr>
+                }
+                @foreach (var c in Model.Candidates)
+                {
+                    var editable = c.ElectionStatus == ElectionStatus.Upcoming;
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="db-avatar db-avatar-sm-2">@Ui.Initials(c.FullName)</span>
+                                <span class="fw-semibold">@c.FullName</span>
+                            </div>
+                        </td>
+                        <td>@c.PartyName @if (c.Symbol is not null) { <span class="small text-muted">· @c.Symbol</span> }</td>
+                        <td>@c.ConstituencyCode <span class="small text-muted">@c.CityName</span></td>
+                        @if (!Model.ElectionId.HasValue)
+                        {
+                            <td class="small">@c.ElectionTitle <span class="badge @Ui.Badge(c.ElectionStatus)">@c.ElectionStatus</span></td>
+                        }
+                        <td><span class="badge @Ui.Badge(c.ScrutinyStatus)">@c.ScrutinyStatus</span></td>
+                        <td class="text-end text-nowrap">
+                            @if (editable)
+                            {
+                                if (c.ScrutinyStatus != ReviewStatus.Approved)
+                                {
+                                    <form asp-action="Approve" asp-route-id="@c.CandidateId" asp-route-status="@Model.Status" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-success" title="Approve"><i class="bi bi-check-lg"></i><span class="visually-hidden">Approve</span></button>
+                                    </form>
+                                }
+                                if (c.ScrutinyStatus != ReviewStatus.Rejected)
+                                {
+                                    <form asp-action="Reject" asp-route-id="@c.CandidateId" asp-route-status="@Model.Status" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-warning" title="Reject"><i class="bi bi-x-lg"></i><span class="visually-hidden">Reject</span></button>
+                                    </form>
+                                }
+                                <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@c.CandidateId" title="Edit"><i class="bi bi-pencil"></i><span class="visually-hidden">Edit</span></a>
+                                <form asp-action="Delete" asp-route-id="@c.CandidateId" method="post" class="d-inline" data-confirm="Delete candidate @c.FullName?">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i><span class="visually-hidden">Delete</span></button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="small text-muted"><i class="bi bi-lock me-1"></i>Locked</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

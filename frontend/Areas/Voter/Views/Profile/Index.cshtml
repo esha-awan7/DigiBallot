@@ -1,0 +1,192 @@
+@model VoterProfileViewModel
+@{
+    ViewData["Title"] = "My dashboard";
+}
+<div class="db-page-header mb-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+    <div class="d-flex align-items-center gap-3">
+        <span class="db-avatar db-avatar-lg">@Ui.Initials(Model.FullName)</span>
+        <div>
+            <h1 class="h3 mb-0">Assalam-o-Alaikum, @Model.FullName</h1>
+            <div class="text-muted small">Your voter dashboard</div>
+        </div>
+    </div>
+    @if (Model.CanVote && Model.ActiveElectionsToVote > 0)
+    {
+        <a class="btn btn-success btn-lg" asp-controller="Voting" asp-action="Index"><i class="bi bi-box2-heart me-2"></i>Vote now (@Model.ActiveElectionsToVote)</a>
+    }
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="db-status-tile @(Model.IsEmailVerified ? "ok" : "warn")">
+            <i class="bi @(Model.IsEmailVerified ? "bi-patch-check-fill" : "bi-envelope-exclamation")"></i>
+            <div>
+                <div class="db-status-label">Email</div>
+                <div class="db-status-value">@(Model.IsEmailVerified ? "Verified" : "Not verified")</div>
+                @if (!Model.IsEmailVerified)
+                {
+                    <a class="small" asp-area="" asp-controller="Account" asp-action="VerifyOtp">Verify now</a>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="db-status-tile @(Model.ApprovalStatus == ReviewStatus.Approved ? "ok" : Model.ApprovalStatus == ReviewStatus.Rejected ? "bad" : "warn")">
+            <i class="bi @(Model.ApprovalStatus == ReviewStatus.Approved ? "bi-person-check-fill" : Model.ApprovalStatus == ReviewStatus.Rejected ? "bi-person-x-fill" : "bi-hourglass-split")"></i>
+            <div>
+                <div class="db-status-label">Registration</div>
+                <div class="db-status-value">@Model.ApprovalStatus</div>
+                <div class="small text-muted">
+                    @(Model.ApprovalStatus switch
+                    {
+                        ReviewStatus.Approved => "You may vote in eligible elections.",
+                        ReviewStatus.Rejected => "Contact the election administrator.",
+                        _ => Model.AutoApproveInSeconds.HasValue ? "Your account is being approved." : Model.IsEmailVerified ? "Waiting for admin approval." : "Verify your email first."
+                    })
+                </div>
+                @if (Model.AutoApproveInSeconds is int secondsLeft)
+                {
+                    <div class="small mt-1" id="approve-countdown" data-seconds="@secondsLeft">
+                        <i class="bi bi-clock me-1"></i>Approved automatically in <strong id="approve-countdown-text"></strong>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="db-status-tile @(Model.ActiveElectionsToVote > 0 && Model.CanVote ? "info" : "ok")">
+            <i class="bi bi-box2-heart"></i>
+            <div>
+                <div class="db-status-label">Voting status</div>
+                <div class="db-status-value">
+                    @if (!Model.CanVote)
+                    {
+                        <span>Not yet able to vote</span>
+                    }
+                    else if (Model.ActiveElectionsToVote > 0)
+                    {
+                        <span>@Model.ActiveElectionsToVote election(s) waiting for your vote</span>
+                    }
+                    else
+                    {
+                        <span>Nothing to vote on right now</span>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card db-card h-100">
+            <div class="card-header"><h2 class="h6 mb-0"><i class="bi bi-person-vcard me-1"></i>My profile</h2></div>
+            <div class="card-body">
+                <dl class="row mb-0 db-dl">
+                    <dt class="col-sm-5">Email</dt><dd class="col-sm-7">@Model.Email</dd>
+                    <dt class="col-sm-5">Sample CNIC</dt><dd class="col-sm-7 font-monospace">@Model.SampleCnic</dd>
+                    <dt class="col-sm-5">Union council</dt><dd class="col-sm-7">@Model.UnionCouncil</dd>
+                    <dt class="col-sm-5">Polling station</dt><dd class="col-sm-7">@Model.PollingStationNo</dd>
+                    <dt class="col-sm-5">Registered</dt><dd class="col-sm-7">@DisplayTime.FromUtc(Model.CreatedAt)</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card db-card h-100">
+            <div class="card-header"><h2 class="h6 mb-0"><i class="bi bi-pin-map me-1"></i>My constituencies (halqa)</h2></div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <div class="db-halqa">
+                            <div class="db-halqa-type">National Assembly</div>
+                            <div class="db-halqa-code">@(Model.NaCode ?? "-")</div>
+                            <div class="small text-muted">@Model.NaCity, @Model.ProvinceName</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="db-halqa">
+                            <div class="db-halqa-type">Provincial Assembly</div>
+                            <div class="db-halqa-code">@(Model.PaCode ?? "-")</div>
+                            <div class="small text-muted">@Model.PaCity, @Model.ProvinceName</div>
+                        </div>
+                    </div>
+                </div>
+                <p class="small text-muted mt-3 mb-0">National elections use your NA seat; provincial elections use your PA seat. Only the administrator can change them.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card db-card mt-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h2 class="h6 mb-0"><i class="bi bi-calendar2-check me-1"></i>My elections</h2>
+        <span class="small text-muted"><i class="bi bi-incognito me-1"></i>We record only whether you voted, never your choice.</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Election</th><th>Type</th><th>Status</th><th>My vote</th><th class="text-end"></th></tr></thead>
+            <tbody>
+                @if (Model.Elections.Count == 0)
+                {
+                    <tr><td colspan="5" class="text-center text-muted py-4">You are not on the list for any election yet. This happens after admin approval.</td></tr>
+                }
+                @foreach (var e in Model.Elections)
+                {
+                    <tr>
+                        <td class="fw-semibold">@e.Title</td>
+                        <td><i class="bi @Ui.Icon(e.Type) me-1"></i>@e.Type</td>
+                        <td><span class="badge @Ui.Badge(e.Status)">@e.Status</span></td>
+                        <td>
+                            @if (e.HasVoted)
+                            {
+                                <span class="badge text-bg-success"><i class="bi bi-check2-circle me-1"></i>Voted</span>
+                            }
+                            else
+                            {
+                                <span class="badge text-bg-light border">Not voted</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            @if (e.Status == ElectionStatus.Active && !e.HasVoted && Model.CanVote)
+                            {
+                                <a class="btn btn-sm btn-success" asp-controller="Voting" asp-action="Ballot" asp-route-id="@e.ElectionId">Vote</a>
+                            }
+                            else if (e.Status == ElectionStatus.Closed)
+                            {
+                                <a class="btn btn-sm btn-outline-success" asp-area="" asp-controller="Results" asp-action="Constituency" asp-route-id="@e.ElectionId">Results</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    @if (Model.AutoApproveInSeconds.HasValue)
+    {
+        <script>
+            (function () {
+                var box = document.getElementById('approve-countdown');
+                var text = document.getElementById('approve-countdown-text');
+                if (!box || !text) { return; }
+                var left = parseInt(box.getAttribute('data-seconds'), 10) || 0;
+                function show() {
+                    text.textContent = left > 0
+                        ? Math.floor(left / 60) + ':' + ('0' + (left % 60)).slice(-2)
+                        : 'a moment';
+                }
+                function reloadSoon() { setTimeout(function () { window.location.reload(); }, 5000); }
+                show();
+                if (left === 0) { reloadSoon(); return; }
+                var timer = setInterval(function () {
+                    left -= 1;
+                    show();
+                    if (left <= 0) { clearInterval(timer); reloadSoon(); }
+                }, 1000);
+            })();
+        </script>
+    }
+}

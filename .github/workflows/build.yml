@@ -1,0 +1,27 @@
+# GitHub Actions: builds the backend together with the linked frontend views on every push and pull request.
+# A green tick on GitHub means all C# code and all Razor views compile.
+name: build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Install .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore NuGet packages
+        run: dotnet restore DigiBallot.sln
+
+      - name: Build backend and frontend views
+        run: dotnet build DigiBallot.sln --configuration Release --no-restore

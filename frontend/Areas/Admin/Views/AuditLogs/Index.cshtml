@@ -1,0 +1,66 @@
+@model AuditLogIndexViewModel
+@{
+    ViewData["Title"] = "Audit log";
+}
+<div class="db-page-header mb-4 d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3">
+    <div>
+        <h1 class="h3 mb-1"><i class="bi bi-journal-text me-2 text-success"></i>Audit log</h1>
+        <p class="text-muted mb-0">Written by database triggers on every insert, update and delete of elections and candidates.</p>
+    </div>
+    <form method="get" asp-action="Index" class="d-flex flex-wrap gap-2">
+        <select name="table" class="form-select" onchange="this.form.submit()" aria-label="Filter by table">
+            <option value="">All tables</option>
+            <option value="Elections" selected="@(Model.TableName == "Elections")">Elections</option>
+            <option value="Candidates" selected="@(Model.TableName == "Candidates")">Candidates</option>
+        </select>
+        <select name="auditAction" class="form-select" onchange="this.form.submit()" aria-label="Filter by action">
+            <option value="">All actions</option>
+            <option value="Insert" selected="@(Model.Action == AuditAction.Insert)">Insert</option>
+            <option value="Update" selected="@(Model.Action == AuditAction.Update)">Update</option>
+            <option value="Delete" selected="@(Model.Action == AuditAction.Delete)">Delete</option>
+        </select>
+    </form>
+</div>
+
+<div class="card db-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 db-audit-table">
+            <thead><tr><th>#</th><th>When (PKT)</th><th>Table</th><th>Action</th><th>Changed by</th><th>Details</th></tr></thead>
+            <tbody>
+                @if (Model.Logs.Items.Count == 0)
+                {
+                    <tr><td colspan="6" class="text-center text-muted py-4">No audit entries found.</td></tr>
+                }
+                @foreach (var log in Model.Logs.Items)
+                {
+                    <tr>
+                        <td class="text-muted small">@log.LogId</td>
+                        <td class="small text-nowrap">@DisplayTime.FromUtc(log.ChangedAt)</td>
+                        <td>@log.TableName</td>
+                        <td><span class="badge @Ui.Badge(log.Action)">@log.Action</span></td>
+                        <td class="small">
+                            @if (log.ChangedByName is not null)
+                            {
+                                <div>@log.ChangedByName</div>
+                                <div class="text-muted">@log.ChangedByEmail</div>
+                            }
+                            else
+                            {
+                                <span class="text-muted fst-italic">Outside the app (SSMS / script)</span>
+                            }
+                        </td>
+                        <td>
+                            <details>
+                                <summary class="small">View JSON</summary>
+                                <pre class="db-json mb-0" data-json>@log.Details</pre>
+                            </details>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="card-body pt-0">
+        <partial name="_Pager" model="Model.Logs" />
+    </div>
+</div>

@@ -1,0 +1,70 @@
+@model PartySeatsViewModel
+@{
+    ViewData["Title"] = "Party seats";
+    ViewData["ResultsTab"] = "PartySeats";
+    var leaderSeats = Model.Rows.Count == 0 ? 0 : Model.Rows.Max(r => r.Seats);
+}
+<partial name="_ResultsNav" model="Model.Election" />
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card db-card h-100">
+            <div class="card-header"><h2 class="h5 mb-0">Seats won</h2></div>
+            <div class="card-body">
+                <p class="small text-muted">
+                    @Model.SeatsDecided of @Model.TotalSeats contested seats were decided.
+                    A party's seats are the constituencies it won; independents are counted together.
+                </p>
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead><tr><th>Party</th><th class="text-end">Seats</th></tr></thead>
+                        <tbody>
+                            @foreach (var row in Model.Rows)
+                            {
+                                <tr>
+                                    <td>
+                                        @row.PartyName
+                                        @if (row.Seats > 0 && row.Seats == leaderSeats)
+                                        {
+                                            <span class="badge text-bg-warning ms-1"><i class="bi bi-star-fill"></i> Most seats</span>
+                                        }
+                                    </td>
+                                    <td class="text-end fw-semibold">@row.Seats</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-light"><th>Seats decided</th><th class="text-end">@Model.SeatsDecided / @Model.TotalSeats</th></tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card db-card h-100">
+            <div class="card-header"><h2 class="h5 mb-0">Seat share</h2></div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="db-chart-box">
+                            <canvas data-chart-url="@Url.Action("PartySeatsChart", "Results", new { area = "", id = Model.Election.ElectionId })"
+                                    data-chart-type="doughnut" role="img" aria-label="Seat share by party"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="db-chart-box">
+                            <canvas data-chart-url="@Url.Action("PartySeatsChart", "Results", new { area = "", id = Model.Election.ElectionId })"
+                                    data-chart-type="bar" role="img" aria-label="Seats by party"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/chart.js/chart.umd.js"></script>
+    <script src="~/js/charts.js" asp-append-version="true"></script>
+}

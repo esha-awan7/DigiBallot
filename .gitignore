@@ -1,0 +1,56 @@
+# ============================================================
+# DigiBallot .gitignore
+# Rule: code, views, SQL scripts, docs and wwwroot/lib are committed.
+#       Build output, IDE files, secrets and database files are not.
+# ============================================================
+
+# --- Build output ---
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa]rm64/
+publish/
+
+# --- Visual Studio / VS Code / Rider user files ---
+.vs/
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.user
+*.suo
+*.rsuser
+*.userosscache
+*.sln.docstates
+
+# --- Secrets and local settings (never commit) ---
+secrets.json
+appsettings.*.local.json
+appsettings.local.json
+.env
+*.env
+
+# --- Database files and backups (only .sql scripts are committed) ---
+*.mdf
+*.ldf
+*.ndf
+*.bak
+*.trn
+
+# --- Test and tool output ---
+TestResults/
+*.trx
+*.log
+coverage*/
+
+# --- NuGet ---
+*.nupkg
+packages/
+.nuget/
+
+# --- Operating system ---
+Thumbs.db
+desktop.ini
+.DS_Store

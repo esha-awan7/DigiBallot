@@ -1,0 +1,49 @@
+@model List<ElectionListItem>
+@{
+    ViewData["Title"] = "Elections";
+}
+<div class="db-page-header mb-4 d-flex justify-content-between align-items-end gap-3">
+    <div>
+        <h1 class="h3 mb-1"><i class="bi bi-calendar2-check me-2 text-success"></i>Elections</h1>
+        <p class="text-muted mb-0">Status moves one way only: Upcoming → Active → Closed.</p>
+    </div>
+    <a class="btn btn-success" asp-action="Create"><i class="bi bi-plus-lg me-1"></i>Schedule election</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="db-empty"><i class="bi bi-calendar-x"></i><h2 class="h5">No elections yet</h2><p class="text-muted mb-0">Schedule the first National or Provincial election.</p></div>
+}
+<div class="row g-4">
+    @foreach (var e in Model)
+    {
+        var turnout = e.EligibleCount == 0 ? 0m : Math.Round(100m * e.VotesCast / e.EligibleCount, 1);
+        <div class="col-md-6 col-xl-4">
+            <div class="card db-election-card db-status-@e.Status.ToString().ToLowerInvariant() h-100">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="badge text-bg-light border"><i class="bi @Ui.Icon(e.Type) me-1"></i>@e.Type</span>
+                        <span class="badge @Ui.Badge(e.Status)"><i class="bi @Ui.Icon(e.Status) me-1"></i>@e.Status</span>
+                    </div>
+                    <h2 class="h5 mb-1">@e.Title</h2>
+                    <div class="small text-muted mb-3"><i class="bi bi-clock me-1"></i>@DisplayTime.Local(e.StartDate) - @DisplayTime.Local(e.EndDate)</div>
+
+                    <div class="row text-center g-2 mb-3">
+                        <div class="col-4"><div class="db-mini-stat"><div class="db-mini-value">@e.ApprovedCandidateCount<span class="text-muted small">/@e.CandidateCount</span></div><div class="db-mini-label">Approved cand.</div></div></div>
+                        <div class="col-4"><div class="db-mini-stat"><div class="db-mini-value">@e.EligibleCount.ToString("N0")</div><div class="db-mini-label">Eligible</div></div></div>
+                        <div class="col-4"><div class="db-mini-stat"><div class="db-mini-value">@turnout.ToString("0.0")%</div><div class="db-mini-label">Voted</div></div></div>
+                    </div>
+
+                    <div class="mt-auto d-flex flex-wrap gap-2">
+                        <a class="btn btn-success btn-sm" asp-action="Details" asp-route-id="@e.ElectionId"><i class="bi bi-sliders me-1"></i>Manage</a>
+                        <a class="btn btn-outline-secondary btn-sm" asp-controller="Candidates" asp-action="Index" asp-route-electionId="@e.ElectionId"><i class="bi bi-person-badge me-1"></i>Candidates</a>
+                        @if (e.Status == ElectionStatus.Closed)
+                        {
+                            <a class="btn btn-outline-success btn-sm" asp-area="" asp-controller="Results" asp-action="Constituency" asp-route-id="@e.ElectionId"><i class="bi bi-bar-chart me-1"></i>Results</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
