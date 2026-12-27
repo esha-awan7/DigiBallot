@@ -318,7 +318,7 @@ git init -b main
 git add .
 git status      # check: no bin/, obj/, .vs/ or secrets.json in the list
 git commit -m "DigiBallot: frontend, backend, database scripts and documentation"
-git remote add origin https://github.com/YOUR_USERNAME/DigiBallot.git
+git remote add origin https://github.com/esha-awan7/DigiBallot.git
 git push -u origin main
 ```
 
