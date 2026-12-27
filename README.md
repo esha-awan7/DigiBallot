@@ -330,3 +330,11 @@ What is uploaded: `frontend/`, `backend/`, `database/`, `docs/`, the scripts and
 `%APPDATA%\Microsoft\UserSecrets`) and the database itself (only the scripts that rebuild it).
 
 After changes: `git add .`, `git commit -m "what changed"`, `git push`.
+
+
+## Group Members
+
+- Esha Awan
+- Musfira Gohar
+- Meerub Sohail
+- Hafiz Zohaib Ali
